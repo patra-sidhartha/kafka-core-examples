@@ -1,0 +1,129 @@
+Kafka-server-start /usr/local/etc/kafka/server.properties
+Kafka-topics --list --bootstrap-server localhost:9092
+kafka-topics --create --replication-factor 1 --partitions 1 --topic first-topic --bootstrap-server localhost:9092
+kafka-topics --describe  --topic first-topic --bootstrap-server localhost:9092
+
+kafka-console-consumer --bootstrap-server localhost:9092 --topic first-topic
+
+In Other Terminal:
+kafka-console-producer --bootstrap-server localhost:9092 --topic first-topic
+
+Delete Topic: kafka-topics --delete  --topic first-topic --bootstrap-server localhost:9092
+
+
+Use Confluent Kafka for Avro
+————————————————————
+If above Kafka is running stop it as Confluent Kafka has all
+Down the Confluent Kafka
+
+export CONFLUENT_HOME=/Users/apple/Downloads/confluent-8.1.1
+export PATH=$PATH:$CONFLUENT_HOME/bin
+
+confluent local services start
+
+Schema EndPoint: http://localhost:8081/schemas
+confluent local services stop
+
+Start the Normal Kafka:
+———————————
+One Termial: Kafka-server-start /usr/local/etc/kafka/server.properties
+Other Terminal:
+cd /usr/local/etc/kafka
+Kafka-topics --list --bootstrap-server localhost:9092
+
+Note:-  The error happens because newer versions of Apache Kafka (2.8+ and especially 3.x) no longer use ZooKeeper for topic commands. Kafka now uses KRaft mode, so the --zookeeper option is removed.
+Kafka-topics --create --zookeeper localhost:2181 --replication-factor 1 --partitions 10 --topic OrderPartitionedTopic
+Kafka-topics —describe --zookeeper localhost:2181 --topic OrderPartitionedTopic
+
+kafka-topics --create \
+--bootstrap-server localhost:9092 \
+--replication-factor 1 \
+--partitions 10 \
+--topic OrderPartitionedTopic
+
+kafka-topics --describe \
+--bootstrap-server localhost:9092 \
+--topic OrderPartitionedTopic
+
+
+Achieve Idempotency
+-------------------
+How to restrict the duplicate data
+Three Semantics for message delivery
+  At Least once
+	At Most Once
+	Only Once/Idempotency
+
+At Least once
+At Most Once
+Only Once/Idempotency : enable.idempotece
+props.setProperty(ProducerConfig.ENABLE_IDEMPOTENCE_CONFIG, "true");
+
+
+
+Transaction
+-----------
+Sending all messages or none
+
+
+Kafka Stream Processing
+-----------------------
+
+kafka-topics --create \
+--bootstrap-server localhost:9092 \
+--replication-factor 1 \
+--partitions 1 \
+ --topic streams-dataflow-input
+
+kafka-topics --create \
+--bootstrap-server localhost:9092 \
+--replication-factor 1 \
+--partitions 1 \
+--topic streams-dataflow-output
+
+kafka-console-producer --bootstrap-server localhost:9092 --topic streams-dataflow-input
+
+kafka-console-consumer --bootstrap-server localhost:9092 \
+--topic streams-dataflow-output \
+--property print.key=true \
+--property print.value=true \
+--property key.deserializer=org.apache.kafka.common.serialization.StringDeserializer \
+--property value.deserializer=org.apache.kafka.common.serialization.StringDeserializer
+
+Word Count Demo:
+
+kafka-topics --create \
+--bootstrap-server localhost:9092 \
+--replication-factor 1 \
+--partitions 1 \
+--topic streams-wordcount-input
+
+kafka-topics --create \
+--bootstrap-server localhost:9092 \
+--replication-factor 1 \
+--partitions 1 \
+--topic streams-wordcount-output
+
+kafka-console-producer --bootstrap-server localhost:9092 --topic streams-wordcount-input
+
+kafka-console-consumer --bootstrap-server localhost:9092 \
+--topic streams-wordcount-output \
+--from-beginning \
+--property print.key=true \
+--property print.value=true \
+--property key.deserializer=org.apache.kafka.common.serialization.StringDeserializer \
+--property value.deserializer=org.apache.kafka.common.serialization.LongDeserializer
+
+
+
+
+
+
+
+
+
+
+
+
+
+
